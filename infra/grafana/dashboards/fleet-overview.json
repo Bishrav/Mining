@@ -1,0 +1,31 @@
+{
+  "title": "Mining Fleet Overview",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "title": "Registered Rigs",
+      "type": "stat",
+      "targets": [{ "expr": "miner_registered_rigs" }],
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 0 }
+    },
+    {
+      "title": "Worker Hashrate",
+      "type": "timeseries",
+      "targets": [{ "expr": "miner_worker_hashrate_hs" }],
+      "gridPos": { "h": 8, "w": 18, "x": 6, "y": 0 }
+    },
+    {
+      "title": "GPU Temperature",
+      "type": "timeseries",
+      "targets": [{ "expr": "miner_worker_temperature_c" }],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 }
+    },
+    {
+      "title": "Power",
+      "type": "timeseries",
+      "targets": [{ "expr": "miner_worker_power_watts" }],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 }
+    }
+  ]
+}
+

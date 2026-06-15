@@ -1,0 +1,2 @@
+"""Mining automation modules."""
+

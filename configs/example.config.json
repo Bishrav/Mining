@@ -1,0 +1,43 @@
+{
+  "pools": [
+    {
+      "name": "example-pool",
+      "url": "stratum+tcp://example.pool:3333",
+      "algorithm": "etchash",
+      "coin_symbol": "ETC",
+      "fee_percent": 1.0
+    }
+  ],
+  "wallets": [
+    {
+      "coin_symbol": "ETC",
+      "address": "CHANGE_ME_WALLET_ADDRESS",
+      "worker_name": "rig-001"
+    }
+  ],
+  "miners": [
+    {
+      "name": "lolminer",
+      "executable": "C:/miners/lolMiner/lolMiner.exe",
+      "extra_args": []
+    },
+    {
+      "name": "bzminer",
+      "executable": "C:/miners/bzminer/bzminer.exe",
+      "extra_args": []
+    }
+  ],
+  "safety": {
+    "max_gpu_temp_c": 78,
+    "max_memory_temp_c": 96,
+    "min_hashrate_hs": 1,
+    "restart_after_failures": 3
+  },
+  "economics": {
+    "electricity_usd_per_kwh": 0.12,
+    "default_coin_price_usd": 1.0
+  },
+  "ollama_url": "http://localhost:11434",
+  "ollama_model": "llama3.1"
+}
+

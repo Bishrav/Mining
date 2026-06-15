@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mining Control Center</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Arial, sans-serif;
+        background: #111315;
+        color: #eef2f3;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      header {
+        align-items: center;
+        border-bottom: 1px solid #2c3338;
+        display: flex;
+        justify-content: space-between;
+        padding: 16px 24px;
+      }
+
+      main {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        padding: 24px;
+      }
+
+      section {
+        background: #191d20;
+        border: 1px solid #2c3338;
+        border-radius: 8px;
+        padding: 16px;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 22px;
+      }
+
+      h2 {
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid #2c3338;
+        font-size: 13px;
+        padding: 8px;
+        text-align: left;
+      }
+
+      button {
+        background: #2f7d5f;
+        border: 0;
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+        padding: 8px 12px;
+      }
+
+      .metric {
+        font-size: 32px;
+        font-weight: 700;
+      }
+
+      .muted {
+        color: #9aa6ac;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Mining Control Center</h1>
+        <div class="muted" id="status">Connecting...</div>
+      </div>
+      <button id="refresh">Refresh</button>
+    </header>
+    <main>
+      <section>
+        <h2>Registered Rigs</h2>
+        <div class="metric" id="rig-count">0</div>
+      </section>
+      <section>
+        <h2>Total Hashrate</h2>
+        <div class="metric" id="hashrate">0 H/s</div>
+      </section>
+      <section>
+        <h2>Telemetry</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Worker</th>
+              <th>Hashrate</th>
+              <th>Temp</th>
+              <th>Power</th>
+            </tr>
+          </thead>
+          <tbody id="telemetry"></tbody>
+        </table>
+      </section>
+      <section>
+        <h2>Rigs</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Rig</th>
+              <th>Host</th>
+              <th>GPUs</th>
+            </tr>
+          </thead>
+          <tbody id="rigs"></tbody>
+        </table>
+      </section>
+    </main>
+    <script>
+      const apiBase = "http://localhost:8000";
+
+      async function refresh() {
+        const [health, rigs, telemetry] = await Promise.all([
+          fetch(`${apiBase}/health`).then((response) => response.json()),
+          fetch(`${apiBase}/rigs`).then((response) => response.json()),
+          fetch(`${apiBase}/telemetry`).then((response) => response.json()),
+        ]);
+
+        document.querySelector("#status").textContent = `Backend: ${health.status}`;
+        document.querySelector("#rig-count").textContent = rigs.length;
+        const totalHashrate = telemetry.reduce((sum, item) => sum + item.hashrate_hs, 0);
+        document.querySelector("#hashrate").textContent = `${totalHashrate.toFixed(2)} H/s`;
+        document.querySelector("#telemetry").innerHTML = telemetry
+          .map(
+            (item) => `<tr>
+              <td>${item.worker_id}</td>
+              <td>${item.hashrate_hs.toFixed(2)}</td>
+              <td>${item.temperature_c ?? "-"}</td>
+              <td>${item.power_watts ?? "-"}</td>
+            </tr>`,
+          )
+          .join("");
+        document.querySelector("#rigs").innerHTML = rigs
+          .map(
+            (item) => `<tr>
+              <td>${item.rig_id}</td>
+              <td>${item.hostname}</td>
+              <td>${item.gpus.length}</td>
+            </tr>`,
+          )
+          .join("");
+      }
+
+      document.querySelector("#refresh").addEventListener("click", refresh);
+      refresh().catch((error) => {
+        document.querySelector("#status").textContent = error.message;
+      });
+    </script>
+  </body>
+</html>
